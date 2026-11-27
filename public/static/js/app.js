@@ -56,6 +56,7 @@ async function boot() {
   bindArenaEvents();
   bindAdminEvents();
   bindEvaluatorAssistant();
+  checkBackendHealth();
 
   if (getToken()) {
     try {
@@ -67,6 +68,25 @@ async function boot() {
     }
   }
   showAuthGate();
+}
+
+async function checkBackendHealth() {
+  try {
+    const h = await api.health();
+    const banner = document.getElementById("db-health-banner");
+    if (!banner) return;
+    if (h.database_ok === false) {
+      banner.textContent = `Database unavailable: ${h.database_error || "Check DATABASE_URL or POSTGRES_URL in environment settings."}`;
+      banner.classList.remove("hidden");
+    } else if (h.database_source === "vercel_tmp_ephemeral") {
+      banner.textContent = "Vercel temporary storage active. Configure POSTGRES_URL or DATABASE_URL in Vercel Storage/Environment Variables for persistent data.";
+      banner.classList.remove("hidden");
+    } else {
+      banner.classList.add("hidden");
+    }
+  } catch {
+    // Ignore health probe network error
+  }
 }
 
 function bindButtonRipples() {
