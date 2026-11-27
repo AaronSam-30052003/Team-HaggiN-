@@ -100,7 +100,7 @@ def health_check():
         db_err = str(exc)
 
     url = settings.resolved_database_url
-    driver = "mysql" if url.startswith("mysql") else ("postgres" if url.startswith("postgresql") else "sqlite")
+    driver = "supabase_postgres" if url.startswith("postgresql") else "sqlite"
     return {
         "status": "ok" if db_ok else "degraded",
         "app": settings.app_name,
