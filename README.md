@@ -9,60 +9,75 @@
 ## Key Capabilities
 
 ### Candidate Assessment Studio
-- **Progressive 3-Challenge Sequence:** Timed challenges scaling from **Basic (15m)** to **Intermediate (25m)** to **Advanced (35m)** across **Phase 1 (Build)** and **Phase 2 (Fault Debugging)**. Forward-only progression locks submitted, skipped, timed-out, or signed-out challenges.
-- **Live Language Switching:** Switch between **Python**, **JavaScript (Node.js)**, **Java**, **C**, and **C++** mid-assessment via dropdown while preserving progress and running visible/hidden test cases.
-- **Scoped AI Coding Assistant & Token Alerts:** Gemini and Groq assistant with guardrails, pre-send prompt compression lint, **50%** and **90%** usage pop-up notifications, and red critical budget telemetry at >=90%.
+- **Continuous 3-Challenge Sequence:** Seamless progression across timed coding challenges with **Phase 1 (Solution Build)** and **Phase 2 (Fault Debugging)** stages. Once a challenge is submitted, skipped & locked, timed out, or closed by sign-out, progression moves forward cleanly with no backtracking.
+- **Multi-Language Code Execution:** Integrated Monaco code editor with isolated test runner support for **Python**, **JavaScript (Node.js)**, **Java**, **C**, and **C++**, running visible and hidden test assertions with instant feedback and before/after code diffs.
+- **Scoped AI Coding Assistant:** Context-aware AI assistant powered by **Gemini** and **Groq** with configurable fallback, plus guardrails that guide problem solving and reject blanket "solve the entire challenge for me" requests.
+- **Live Prompt Lint & Token Telemetry:** Pre-send prompt lint preview, live token budget gauge, token-efficiency sparkline, and **Prompt IQ** compression comparison so candidates write concise, high-signal prompts.
 
 ### Proctoring & Assessment Integrity
-- **Zero-Media Browser Proctoring:** Built for restricted/VM workstations (no webcam or microphone required).
-- **Clipboard & Context Lock:** Copy, cut, paste, and context menu actions are disabled throughout active challenges.
-- **Activity Monitoring:** Tracks tab switches, focus loss, external pastes, skips, sign-outs, and timer expiry, automatically terminating assessments exceeding **15 proctoring flags**.
+- **Zero-Media Browser Proctoring:** Engineered for restricted or VM environments (no camera or microphone required).
+- **Clipboard & Context Lock:** Copy, cut, paste, and context menu actions are disabled throughout active coding challenges with immediate violation alerts.
+- **Activity Monitoring:** Tab switches, window focus loss, large external pastes, mid-challenge sign-outs, skips, and time expirations are logged automatically.
+- **Automatic Termination Policy:** Exceeding **15 proctoring flags** immediately terminates the assessment and locks all remaining challenges as closed.
 
 ### Evaluator & Hiring Manager Dashboard
-- **Quick Analysis Tab:** Highlights **Best Suited** candidates, collective **Coding vs. Prompting Time** by question, and individual multi-question time breakdowns.
-- **Interactive Analytics (Apache ECharts):** Collective coding vs. prompting time chart, Score vs. Token Efficiency quadrant, Skill Radar vs. Cohort, Challenge Funnel, Proctoring Violations, and Cohort ROI Simulator.
-- **Evaluator AI Analyst & Flight Recorder:** Query candidate attendance, time spent per question, prompts used, test pass rates, token consumption, and inspect step-by-step replay with formatted `.xlsx` workbook export.
+- **Evaluator AI Analyst:** Natural-language assistant that queries live assessment records directly for attendance counts, prompts submitted per candidate, test-case pass rates, token consumption, and proctoring locks.
+- **Automated 100-Point Rubric & Verdicts:** Evaluates candidates across **Prompt Quality (PQ)**, **Prompt Efficiency / Intelligence (PI)**, **Automated Tests**, and **Debugging**, issuing hiring verdicts (*Strong Hire*, *Hire*, *Needs Review*, *Locked / Disqualified*).
+- **Interactive Visual Analytics (Apache ECharts):**
+  - *Score vs. Token Efficiency* quadrant scatter plot
+  - *Skill Radar vs. Cohort* comparison per selected candidate
+  - *Challenge Funnel (Submitted vs. Locked)*
+  - *Proctoring Violation Breakdown*
+- **Flight Recorder & Audit:** Step-by-step playback of every candidate prompt, compressed variant, AI interaction, test run, and flag timestamp.
+- **Scale ROI Simulator & Excel Export:** Project token savings and cost avoidance across cohorts (50 to 5,000 candidates) and export full scorecards as formatted `.xlsx` workbooks.
+- **Challenge Studio (Admin / Evaluator):** Create coding challenges, customize language starter templates and reference solutions, and adjust time budgets live.
 
 ---
 
 ## Technology Stack
 
 - **Backend & API:** Python, FastAPI, Uvicorn, SQLAlchemy, PyJWT
-- **Database:** **Supabase (PostgreSQL)** via `pg8000` (with Vercel `POSTGRES_URL` / `SUPABASE_DB_URL` support and local SQLite fallback when unset)
-- **AI & Telemetry:** Google GenAI (`google-genai`), Groq SDK (`groq`), `tiktoken`
+- **Database:** MySQL (`PyMySQL`) for local and managed cloud deployments, with serverless SQLite fallback when needed
+- **AI & Telemetry:** Google GenAI (`google-genai`), Groq SDK (`groq`), `tiktoken` token counting
 - **Frontend UI:** Responsive HTML5/CSS3 glassmorphism UI, Monaco Editor, Apache ECharts, WebSockets + serverless polling fallback
-- **Reporting:** OpenPyXL (`.xlsx` export)
+- **Reporting:** OpenPyXL (`.xlsx` multi-sheet export)
 
 ---
 
 ## Environment Configuration
 
-Configure environment variables in `.env` (local) or **Vercel Project Settings → Environment Variables**:
+Create a `.env` file (or configure Environment Variables in your hosting provider) using these settings:
 
-| Variable | Description | Example |
+| Variable | Description | Default / Example |
 |---|---|---|
-| `SUPABASE_DB_URL` / `DATABASE_URL` / `POSTGRES_URL` | Supabase PostgreSQL connection string (Pooler or Direct URI) | `postgresql://postgres.[REF]:[PASSWORD]@aws-0-[REGION].pooler.supabase.com:6543/postgres` |
 | `JWT_SECRET` | Secret key used to sign session tokens | Strong random string |
 | `JWT_EXPIRE_MINUTES` | Session expiration duration | `720` |
+| `MYSQL_HOST` / `MYSQL_PORT` | Local MySQL server host & port | `localhost` / `3306` |
+| `MYSQL_USER` / `MYSQL_PASSWORD` / `MYSQL_DB` | Local MySQL credentials & schema | `mavcode_ai` |
+| `DATABASE_URL` | Full cloud SQLAlchemy URL (overrides local MySQL vars) | `mysql+pymysql://user:pass@host:3306/mavcode_ai?charset=utf8mb4` |
 | `GEMINI_API_KEY` / `GEMINI_MODEL` | Google Gemini credentials & model | `gemini-2.5-flash` |
 | `GROQ_API_KEY` / `GROQ_MODEL` | Groq credentials & model | `llama-3.3-70b-versatile` |
 | `SANDBOX_TIMEOUT_SEC` | Execution timeout per test run (seconds) | `5` |
-| `DEMO_FALLBACK` | Graceful offline AI fallback when API keys are omitted | `true` |
+| `DEMO_FALLBACK` | Graceful local/offline AI response fallback when API keys are omitted | `true` |
 
 ---
 
-## Connecting Supabase & Running
+## Getting Started
 
-### 1. Supabase Database Setup
-1. Create a project in [Supabase](https://supabase.com) and copy your **PostgreSQL Connection String** from **Connect → Connection String** (Transaction Pooler recommended for Vercel).
-2. Tables are created and seeded automatically on first API request — or you can pre-apply the schema from Supabase SQL Editor using the included `supabase/schema.sql`.
+### Local Development
+1. Start MySQL 8 locally (default schema `mavcode_ai` is auto-created on startup).
+2. Install Python dependencies:
+   ```bash
+   pip install -r requirements.txt
+   ```
+3. Configure `.env` with your database credentials and optional AI API keys.
+4. Launch the application:
+   ```bash
+   python run.py
+   ```
+5. Open `http://localhost:8000` in your browser, register a **Candidate** or **Evaluator** account, and begin an assessment.
 
-### 2. Local Development
-1. Install dependencies: `pip install -r requirements.txt`
-2. Add `SUPABASE_DB_URL` (or `DATABASE_URL`) and optional AI keys to `.env`.
-3. Run `python run.py` and open `http://localhost:8000`.
-
-### 3. Vercel Deployment
-1. Push to GitHub and import into **Vercel** (or attach Supabase directly from **Vercel Storage**).
-2. Ensure `SUPABASE_DB_URL`, `POSTGRES_URL`, or `DATABASE_URL` is set in **Environment Variables**, along with `JWT_SECRET`, `GEMINI_API_KEY`, and `GROQ_API_KEY`.
-3. Deploy and verify `/api/health` returns `"database_ok": true` and `"database_source": "supabase"`.
+### Cloud Deployment (Vercel)
+1. Import this repository into **Vercel**.
+2. Add `DATABASE_URL` (recommended: a managed cloud MySQL connection string), `JWT_SECRET`, `GEMINI_API_KEY`, and `GROQ_API_KEY` under **Project Settings → Environment Variables**.
+3. Deploy — static assets are distributed via Vercel's Edge CDN, backend routes scale serverlessly, and the Evaluator dashboard automatically switches to periodic live polling when WebSockets are unavailable.

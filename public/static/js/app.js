@@ -56,7 +56,6 @@ async function boot() {
   bindArenaEvents();
   bindAdminEvents();
   bindEvaluatorAssistant();
-  checkBackendHealth();
 
   if (getToken()) {
     try {
@@ -68,25 +67,6 @@ async function boot() {
     }
   }
   showAuthGate();
-}
-
-async function checkBackendHealth() {
-  try {
-    const h = await api.health();
-    const banner = document.getElementById("db-health-banner");
-    if (!banner) return;
-    if (h.database_ok === false) {
-      banner.textContent = `Supabase unavailable: ${h.database_error || "Check SUPABASE_DB_URL / POSTGRES_URL / DATABASE_URL."}`;
-      banner.classList.remove("hidden");
-    } else if (h.database_source === "vercel_tmp_ephemeral") {
-      banner.textContent = "Supabase not connected. Set SUPABASE_DB_URL or POSTGRES_URL in Vercel Environment Variables for persistent storage.";
-      banner.classList.remove("hidden");
-    } else {
-      banner.classList.add("hidden");
-    }
-  } catch {
-    // Ignore health probe network error
-  }
 }
 
 function bindButtonRipples() {
