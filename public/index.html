@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MavPulse · Hexaware Mavericks</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.1/dist/echarts.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.52.0/min/vs/loader.min.js"></script>
+  <link rel="stylesheet" href="/static/css/styles.css" />
+</head>
+<body>
+  <canvas id="sky-canvas" aria-hidden="true"></canvas>
+
+  <header class="topbar">
+    <div class="brand-cluster">
+      <div class="mav-symbol" aria-label="Hexaware Mavericks Rise and Shine">
+        <svg viewBox="0 0 48 48" fill="none">
+          <circle cx="24" cy="24" r="19.5" stroke="currentColor" stroke-width="2.7"/>
+          <circle cx="24" cy="14" r="3.8" fill="currentColor"/>
+          <path d="M4.8 20.8Q24 28.2 43.2 20.8" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+          <path d="M4.8 20.8C12 18.2 22.2 21.4 22.2 31.6V43.1" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+          <path d="M43.2 20.8C36 18.2 25.8 21.4 25.8 31.6V43.1" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="brand-lockup">
+        <div class="hexaware-hex-pill"><span>HEXAWARE</span></div>
+        <div class="brand-title-row">
+          <span class="mav-wordmark">Mavericks</span>
+          <span class="brand-app-chip">MavPulse</span>
+        </div>
+        <div class="mav-tagline">Rise &amp; Shine</div>
+      </div>
+    </div>
+
+    <nav class="nav-tabs hidden" id="main-nav" role="tablist">
+      <button class="nav-tab cand-only" data-view="arena">Assessment</button>
+      <button class="nav-tab eval-only" data-view="evaluator">Evaluator</button>
+      <button class="nav-tab eval-only" data-view="admin">Challenges</button>
+    </nav>
+
+    <div class="header-right">
+      <button id="btn-theme-toggle" class="btn btn-nav-outline btn-sm">Dark Mode</button>
+      <div class="user-chip hidden" id="user-chip">
+        <span class="live-dot"></span>
+        <span id="user-chip-name"></span>
+        <span class="pill pill-blue" id="user-chip-role"></span>
+        <button id="btn-logout" class="btn btn-nav-outline btn-sm">Sign Out</button>
+      </div>
+    </div>
+  </header>
+
+  <div id="flag-toast" class="flag-toast hidden"></div>
+
+  <main class="main-shell">
+    <!-- FROSTED-GLASS AUTH CARD -->
+    <section id="view-auth" class="auth-center animate-in">
+      <div class="glass-auth-card">
+        <button type="button" id="btn-auth-close" class="auth-corner-badge" title="Switch Mode">⇄</button>
+        <div class="auth-hex-top"><div class="hexaware-hex-pill"><span>MAVPULSE</span></div></div>
+        <div class="auth-emblem">
+          <div class="auth-emblem-ring"></div>
+          <svg viewBox="0 0 48 48" fill="none">
+            <circle cx="24" cy="24" r="19.5" stroke="currentColor" stroke-width="2.7"/>
+            <circle cx="24" cy="14" r="3.8" fill="currentColor"/>
+            <path d="M4.8 20.8Q24 28.2 43.2 20.8" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+            <path d="M4.8 20.8C12 18.2 22.2 21.4 22.2 31.6V43.1" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+            <path d="M43.2 20.8C36 18.2 25.8 21.4 25.8 31.6V43.1" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="auth-brand-tag">MAVERICKS · RISE &amp; SHINE</div>
+        <h1 id="auth-heading">Login</h1>
+
+        <form id="login-form" class="glass-form" autocomplete="off">
+          <input type="text" name="fake_user" style="display:none" tabindex="-1" />
+          <input type="password" name="fake_pass" style="display:none" tabindex="-1" />
+
+          <div class="underline-field">
+            <input type="email" id="login-email" name="hx_login_u" placeholder="Email" autocomplete="off" readonly required />
+            <svg class="field-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4-8 5-8-5V6l8 5 8-5v2z"/></svg>
+          </div>
+
+          <div class="underline-field">
+            <input type="password" id="login-password" name="hx_login_p" placeholder="Password" autocomplete="new-password" readonly required />
+            <svg class="field-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z"/></svg>
+          </div>
+
+          <div id="login-error" class="auth-error hidden"></div>
+          <button type="submit" class="btn-auth-submit">Login</button>
+          <p class="auth-switch">Don't have an account? <button type="button" id="go-register" class="switch-link">Register</button></p>
+        </form>
+
+        <form id="register-form" class="glass-form hidden" autocomplete="off">
+          <div class="underline-field">
+            <input type="text" id="reg-name" name="hx_reg_n" placeholder="Full Name" autocomplete="off" readonly required minlength="2" />
+            <svg class="field-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M12 12c2.7 0 5-2.3 5-5s-2.3-5-5-5-5 2.3-5 5 2.3 5 5 5zm0 2c-3.3 0-10 1.7-10 5v3h20v-3c0-3.3-6.7-5-10-5z"/></svg>
+          </div>
+
+          <div class="underline-field">
+            <input type="email" id="reg-email" name="hx_reg_u" placeholder="Email" autocomplete="off" readonly required />
+            <svg class="field-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4-8 5-8-5V6l8 5 8-5v2z"/></svg>
+          </div>
+
+          <div class="underline-field">
+            <input type="password" id="reg-password" name="hx_reg_p" placeholder="Password (min 6 chars)" autocomplete="new-password" readonly required minlength="6" />
+            <svg class="field-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2z"/></svg>
+          </div>
+
+          <div class="underline-field">
+            <select id="reg-role" class="glass-select">
+              <option value="candidate">Role: Candidate</option>
+              <option value="evaluator">Role: Evaluator</option>
+            </select>
+          </div>
+
+          <div id="reg-error" class="auth-error hidden"></div>
+          <button type="submit" class="btn-auth-submit">Register</button>
+          <p class="auth-switch">Already have an account? <button type="button" id="go-login" class="switch-link">Login</button></p>
+        </form>
+      </div>
+    </section>
+
+    <!-- CANDIDATE -->
+    <section id="view-arena" class="view">
+      <div id="arena-launcher" class="hub-shell animate-in">
+        <div class="surface-card progress-banner">
+          <div>
+            <span class="hex-badge">HEXAVARSITY · LEARN BY DOING</span>
+            <h2>Coding Challenge Progress</h2>
+          </div>
+          <div class="progress-meter">
+            <div class="progress-label"><strong id="prog-count">0 / 3</strong> Completed</div>
+            <div class="progress-track"><div id="prog-fill" class="progress-fill"></div></div>
+          </div>
+        </div>
+
+        <div id="terminated-banner" class="surface-card terminated-banner hidden">
+          <h3>Assessment Terminated</h3>
+          <p id="terminated-reason-text"></p>
+        </div>
+
+        <div id="completed-banner" class="surface-card completed-banner hidden">
+          <h3>All Coding Challenges Completed</h3>
+          <p>Your submissions have been recorded for evaluation.</p>
+        </div>
+
+        <div class="hub-grid">
+          <div class="surface-card rules-card">
+            <h3>Environment & Integrity</h3>
+            <div class="lang-picker">
+              <span>Select Language</span>
+              <div class="lang-pills" id="lang-pills">
+                <button type="button" class="lang-pill active" data-lang="python">Python</button>
+                <button type="button" class="lang-pill" data-lang="javascript">JavaScript</button>
+                <button type="button" class="lang-pill" data-lang="java">Java</button>
+                <button type="button" class="lang-pill" data-lang="c">C</button>
+                <button type="button" class="lang-pill" data-lang="cpp">C++</button>
+              </div>
+            </div>
+
+            <div class="shield-box">
+              <div class="shield-title">Proctoring Policy</div>
+              <ul>
+                <li>Copy, cut, paste &amp; context menu are disabled</li>
+                <li>Tab switches &amp; window focus loss raise flags</li>
+                <li>Signing out mid-challenge locks that challenge</li>
+                <li><strong>&gt; 15 Flags</strong> terminates the assessment</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="surface-card sequence-card">
+            <h3>Next Coding Challenge</h3>
+            <div id="challenge-stepper" class="dna-pills" style="margin-bottom:12px;"></div>
+            <div id="challenge-steps-list" class="challenge-steps-list"></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="arena-workspace" class="workspace-shell hidden animate-in">
+        <div class="ws-telemetry-bar surface-card">
+          <div class="ws-tel-left">
+            <div id="ws-stage-pills" class="ws-stage-pills"></div>
+            <span class="phase-pill" id="phase-badge">01 · BUILD</span>
+          </div>
+
+          <div class="ws-tel-center">
+            <div class="mini-ring-wrap">
+              <svg class="radial-svg" viewBox="0 0 120 120">
+                <circle class="radial-bg" cx="60" cy="60" r="50"></circle>
+                <circle class="radial-fg" id="token-ring" cx="60" cy="60" r="50" stroke-dasharray="314" stroke-dashoffset="314"></circle>
+              </svg>
+              <span id="token-pct-label">0%</span>
+            </div>
+            <div class="tel-token-meta">
+              <div><strong>Tokens:</strong> <span id="token-used-budget">0 / 3,000</span> · <strong>Left:</strong> <span id="token-remaining">3,000</span></div>
+              <div class="accent-saved"><strong>Saved:</strong> <span id="token-saved">0 (0%)</span></div>
+            </div>
+            <div id="token-warning-banner" class="token-alert hidden"></div>
+          </div>
+
+          <div class="ws-tel-right">
+            <div class="timer-box" id="session-timer">30:00</div>
+            <span class="flag-badge" id="flag-counter-pill">Flags: 0 / 15</span>
+            <button id="btn-focus-mode" class="btn btn-ghost btn-sm">Focus</button>
+            <button id="btn-skip-challenge" class="btn btn-warn btn-sm">Skip & Lock</button>
+          </div>
+        </div>
+
+        <div class="workspace-grid">
+          <aside class="pane pane-left surface-card">
+            <div class="brief-box no-select">
+              <div class="brief-header">
+                <h3 id="ws-challenge-title">Coding Challenge</h3>
+                <span id="autosave-status" class="muted-sm">Autosave on</span>
+              </div>
+              <p id="ws-challenge-desc"></p>
+              <div id="bug-alert-card" class="bug-alert-card hidden">
+                <strong>DEBUG PHASE</strong>
+                <p id="bug-alert-desc"></p>
+              </div>
+            </div>
+
+            <div class="token-meter-card">
+              <div class="drawer-header"><span>Token Trend</span><span class="muted-sm">Raw vs Optimized</span></div>
+              <div class="sparkline-box" id="token-sparkline"></div>
+              <div class="hint-box">
+                <p id="efficiency-hint-text">Read the problem statement and write targeted specs.</p>
+              </div>
+            </div>
+          </aside>
+
+          <section class="pane pane-center surface-card">
+            <div class="editor-toolbar">
+              <div class="toolbar-left">
+                <select id="ws-lang-select" class="ws-lang-select" title="Switch Programming Language">
+                  <option value="python">Python</option>
+                  <option value="javascript">JavaScript</option>
+                  <option value="java">Java</option>
+                  <option value="c">C</option>
+                  <option value="cpp">C++</option>
+                </select>
+                <select id="revision-select" title="Snapshots"></select>
+                <button id="btn-restore-rev" class="btn btn-ghost btn-sm">Load</button>
+                <button id="btn-diff-rev" class="btn btn-ghost btn-sm">Diff</button>
+                <button id="btn-rubric-info" class="btn btn-ghost btn-sm">Rubric</button>
+              </div>
+              <div class="toolbar-right">
+                <button id="btn-inject-bug" class="btn btn-warn btn-sm hidden">Proceed to Debug</button>
+                <button id="btn-run-tests" class="btn btn-outline btn-sm">Run Tests</button>
+                <button id="btn-submit-final" class="btn btn-primary btn-sm">Submit</button>
+              </div>
+            </div>
+
+            <div id="monaco-container" class="monaco-host"></div>
+
+            <div class="test-drawer no-select">
+              <div class="drawer-header">
+                <span>Test Cases</span>
+                <span id="test-summary-pill" class="pill pill-muted">Ready</span>
+              </div>
+              <div id="test-results-list" class="test-results-list"></div>
+            </div>
+          </section>
+
+          <aside class="pane pane-right surface-card">
+            <div class="pane-header">
+              <span>AI Assistant</span>
+              <label class="toggle-opt">
+                <input type="checkbox" id="opt-toggle" checked />
+                <span>Optimize Context</span>
+              </label>
+            </div>
+
+            <div id="chat-messages" class="chat-messages no-select"></div>
+
+            <div class="prompt-composer">
+              <div id="lint-preview" class="lint-preview hidden">
+                <div class="lint-meta">
+                  <span id="lint-tokens-info"></span>
+                  <button id="btn-apply-compressed" class="btn-link">Apply</button>
+                </div>
+                <div id="lint-hints-text" class="lint-hints"></div>
+              </div>
+              <textarea id="prompt-input" rows="3" placeholder="Type algorithm logic, inputs, edge cases, or bug fix..."></textarea>
+              <div class="presend-bar">
+                <span id="presend-tokens">Est: 0 tok</span>
+                <span id="presend-clarity" class="pill pill-muted">Clarity: --</span>
+              </div>
+              <div class="composer-actions">
+                <button id="btn-lint-prompt" class="btn btn-ghost btn-sm">Compress</button>
+                <button id="btn-send-prompt" class="btn btn-primary btn-sm">Send</button>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- EVALUATOR -->
+    <section id="view-evaluator" class="view">
+      <div class="eval-header surface-card">
+        <div>
+          <span class="hex-badge">HEXAVARSITY · COHORT INTELLIGENCE</span>
+          <h2 style="margin-top:6px;">MavPulse Evaluator</h2>
+        </div>
+        <div class="eval-subtabs" id="eval-subtabs" role="tablist">
+          <button type="button" class="lang-pill active" data-eval-tab="quick">Quick Analysis</button>
+          <button type="button" class="lang-pill" data-eval-tab="analytics">Time &amp; Charts</button>
+          <button type="button" class="lang-pill" data-eval-tab="leaderboard">Leaderboard &amp; Replay</button>
+          <button type="button" class="lang-pill" data-eval-tab="assistant">AI Analyst</button>
+        </div>
+        <div class="eval-actions">
+          <span class="pill pill-blue" id="ws-live-badge"><span class="live-dot"></span> Live</span>
+          <button id="btn-refresh-eval" class="btn btn-ghost btn-sm">Refresh</button>
+          <button id="btn-export-excel" class="btn btn-primary btn-sm">Export .xlsx</button>
+        </div>
+      </div>
+
+      <div id="live-ticker" class="live-ticker surface-card">
+        <span class="pill pill-blue">EVENT</span>
+        <span id="live-ticker-text" class="muted">Monitoring live candidate sessions...</span>
+      </div>
+
+      <div class="kpi-grid" id="eval-kpis"></div>
+
+      <!-- TAB 1: QUICK ANALYSIS -->
+      <div id="eval-panel-quick" class="eval-panel active">
+        <div class="quick-top-grid">
+          <div class="surface-card quick-panel-card">
+            <div class="pane-header" style="margin-bottom:10px;">
+              <div>
+                <span class="hex-badge">HIRING FIT</span>
+                <h3 style="margin:6px 0 0;">Best Suited Candidates</h3>
+              </div>
+            </div>
+            <div id="eval-best-suited-list" class="best-suited-list"></div>
+          </div>
+
+          <div class="surface-card quick-panel-card">
+            <div class="pane-header" style="margin-bottom:10px;">
+              <div>
+                <span class="hex-badge">COLLECTIVE TIME EFFORT</span>
+                <h3 style="margin:6px 0 0;">Time Spent by Question (Coding vs Prompts)</h3>
+              </div>
+            </div>
+            <div id="eval-question-time-list" class="question-time-list"></div>
+          </div>
+        </div>
+
+        <div class="surface-card quick-panel-card" style="margin-top:14px;">
+          <div class="pane-header" style="margin-bottom:12px;">
+            <div>
+              <span class="hex-badge">INDIVIDUAL BREAKDOWN</span>
+              <h3 style="margin:6px 0 0;">Candidate Overall Evaluation &amp; Question Time Split</h3>
+            </div>
+          </div>
+          <div id="eval-candidate-cards" class="eval-candidate-cards"></div>
+        </div>
+      </div>
+
+      <!-- TAB 2: TIME & CHARTS -->
+      <div id="eval-panel-analytics" class="eval-panel hidden">
+        <div class="surface-card roi-card">
+          <div class="roi-left">
+            <span class="hex-badge">ROI SIMULATOR</span>
+            <h3>Scale Cost Projection: <strong id="roi-scale-label">500</strong> Candidates</h3>
+            <input type="range" id="roi-slider" min="50" max="5000" step="50" value="500" />
+          </div>
+          <div class="roi-metrics">
+            <div><span>Projected Tokens Saved</span><strong id="roi-tokens-saved">0</strong></div>
+            <div><span>Projected Cost Avoided</span><strong id="roi-cost-saved">$0.00</strong></div>
+          </div>
+        </div>
+
+        <div class="charts-row">
+          <div class="surface-card chart-card">
+            <h3>Collective Coding vs. Prompting Time (Avg Sec)</h3>
+            <div id="question-time-chart" class="chart-canvas"></div>
+          </div>
+          <div class="surface-card chart-card">
+            <h3>Score vs. Token Efficiency</h3>
+            <div id="quadrant-chart" class="chart-canvas"></div>
+          </div>
+        </div>
+
+        <div class="charts-row">
+          <div class="surface-card chart-card">
+            <h3 id="radar-title">Skill Radar vs. Cohort</h3>
+            <div id="rubric-chart" class="chart-canvas"></div>
+          </div>
+          <div class="surface-card chart-card">
+            <h3>Challenge Funnel (Submitted vs. Locked)</h3>
+            <div id="funnel-chart" class="chart-canvas"></div>
+          </div>
+        </div>
+
+        <div class="surface-card chart-card" style="margin-bottom:14px;">
+          <h3>Proctoring Violation Breakdown</h3>
+          <div id="violations-chart" class="chart-canvas"></div>
+        </div>
+      </div>
+
+      <!-- TAB 3: LEADERBOARD & REPLAY -->
+      <div id="eval-panel-leaderboard" class="eval-panel hidden">
+        <div class="eval-bottom-grid">
+          <div class="surface-card table-card">
+            <div class="pane-header" style="margin-bottom:10px;">
+              <h3 style="margin:0;">Leaderboard</h3>
+              <div class="eval-filter-pills" id="eval-filter-pills">
+                <button type="button" class="lang-pill active" data-filter="all">All</button>
+                <button type="button" class="lang-pill" data-filter="hire">Strong Hire / Hire</button>
+                <button type="button" class="lang-pill" data-filter="review">Needs Review</button>
+                <button type="button" class="lang-pill" data-filter="flagged">Locked / Disqualified</button>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table" id="scorecards-table">
+                <thead>
+                  <tr>
+                    <th>Rank</th>
+                    <th>Candidate</th>
+                    <th>Coding Challenge</th>
+                    <th>Verdict</th>
+                    <th>Tier</th>
+                    <th>Flags</th>
+                    <th>Code Time</th>
+                    <th>Prompt Time</th>
+                    <th>PQ</th>
+                    <th>PI</th>
+                    <th>Tests</th>
+                    <th>Debug</th>
+                    <th>Total</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="surface-card replay-card">
+            <div class="pane-header" style="margin-bottom:8px;">
+              <h3 style="margin:0;">Flight Recorder &amp; Audit</h3>
+              <div class="flight-controls">
+                <button id="btn-flight-prev" class="btn btn-ghost btn-sm">◀</button>
+                <button id="btn-flight-play" class="btn btn-outline btn-sm">▶ Play</button>
+                <button id="btn-flight-next" class="btn btn-ghost btn-sm">▶</button>
+              </div>
+            </div>
+            <div id="replay-content" class="replay-content muted">Select a row to inspect.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 4: AI ANALYST -->
+      <div id="eval-panel-assistant" class="eval-panel hidden">
+        <div class="surface-card eval-ai-card">
+          <div class="pane-header">
+            <div>
+              <span class="hex-badge">EVALUATOR AI ANALYST</span>
+              <h3 style="margin:6px 0 0;">Query Candidate Database</h3>
+            </div>
+            <div class="eval-quick-chips">
+              <button type="button" class="btn btn-ghost btn-sm eval-q-chip" data-eq="How many users attended?">Attendance</button>
+              <button type="button" class="btn btn-ghost btn-sm eval-q-chip" data-eq="Which question did candidates spend more time writing code and prompts on?">Time Spent</button>
+              <button type="button" class="btn btn-ghost btn-sm eval-q-chip" data-eq="What prompts did candidates use?">Prompts Used</button>
+              <button type="button" class="btn btn-ghost btn-sm eval-q-chip" data-eq="How many test cases did candidates pass?">Test Cases Passed</button>
+              <button type="button" class="btn btn-ghost btn-sm eval-q-chip" data-eq="How many tokens did each candidate use?">Token Usage</button>
+              <button type="button" class="btn btn-ghost btn-sm eval-q-chip" data-eq="Show locked or terminated sessions">Locks &amp; Flags</button>
+            </div>
+          </div>
+          <form id="eval-ai-form" class="eval-ai-form">
+            <input type="text" id="eval-ai-input" placeholder="Ask about attendance, time spent coding vs prompting, prompts, test results, or token usage..." required />
+            <button type="submit" id="btn-eval-ask" class="btn btn-primary">Ask Assistant</button>
+          </form>
+          <div id="eval-ai-result" class="eval-ai-result hidden"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ADMIN -->
+    <section id="view-admin" class="view">
+      <div class="admin-grid">
+        <div class="surface-card admin-list-card">
+          <div class="pane-header">
+            <h3>Coding Challenges</h3>
+            <button id="btn-refresh-admin" class="btn btn-ghost btn-sm">Reload</button>
+          </div>
+          <div id="admin-challenges-list" class="admin-challenges-list"></div>
+        </div>
+
+        <div class="surface-card admin-create-card">
+          <h3>New Coding Challenge</h3>
+          <form id="create-challenge-form" class="admin-form">
+            <div class="form-row">
+              <label>Title <input name="title" required placeholder="Challenge Title" /></label>
+              <label>Slug <input name="slug" required placeholder="challenge-slug" /></label>
+            </div>
+            <div class="form-row">
+              <label>Function <input name="function_name" required placeholder="solve" /></label>
+              <label>Difficulty
+                <select name="difficulty">
+                  <option>Basic</option>
+                  <option selected>Intermediate</option>
+                  <option>Advanced</option>
+                </select>
+              </label>
+            </div>
+            <div class="form-row">
+              <label>Token Budget <input type="number" name="token_budget" value="3000" min="500" /></label>
+              <label>Time Limit (s) <input type="number" name="time_limit_sec" value="1800" min="300" /></label>
+            </div>
+            <label>Problem Statement <textarea name="description" rows="2" required></textarea></label>
+            <label>Starter Code <textarea name="starter_code" rows="3" class="mono-input" required>def solve(nums: list[int]) -> int:
+    pass</textarea></label>
+            <label>Reference Solution <textarea name="reference_solution" rows="4" class="mono-input" required>def solve(nums: list[int]) -> int:
+    return sum(nums)</textarea></label>
+            <div class="form-row">
+              <label>Bug Target <input name="bug_target" required value="sum(nums)" /></label>
+              <label>Bug Replacement <input name="bug_replacement" required value="sum(nums[:-1])" /></label>
+            </div>
+            <label>Bug Description <input name="bug_description" required value="Drops last element." /></label>
+            <label>Test Cases JSON
+              <textarea name="test_cases_json" rows="4" class="mono-input">[{"name":"Basic","input_args":[[1,2,3]],"expected_output":6,"is_hidden":false,"is_debug":false},{"name":"Debug","input_args":[[5]],"expected_output":5,"is_hidden":false,"is_debug":true}]</textarea>
+            </label>
+            <button type="submit" class="btn btn-primary">Save</button>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="scorecard-modal" class="modal hidden">
+    <div class="modal-dialog surface-card animate-in">
+      <div class="modal-header">
+        <h2 id="modal-title">Scorecard</h2>
+        <button id="btn-close-modal" class="btn btn-ghost btn-sm">Continue</button>
+      </div>
+      <div id="modal-scorecard-body"></div>
+    </div>
+  </div>
+
+  <div id="diff-modal" class="modal hidden">
+    <div class="modal-dialog surface-card animate-in" style="max-width:760px;">
+      <div class="modal-header">
+        <h2>Code Diff</h2>
+        <button id="btn-close-diff" class="btn btn-ghost btn-sm">Close</button>
+      </div>
+      <pre id="diff-viewer-body" class="diff-pre"></pre>
+    </div>
+  </div>
+
+  <div id="rubric-modal" class="modal hidden">
+    <div class="modal-dialog surface-card animate-in">
+      <div class="modal-header">
+        <h2>Evaluation Rubric (100 Points)</h2>
+        <button id="btn-close-rubric" class="btn btn-ghost btn-sm">Close</button>
+      </div>
+      <div id="rubric-modal-body"></div>
+    </div>
+  </div>
+
+  <div id="usage-popup-modal" class="modal hidden">
+    <div class="modal-dialog surface-card animate-in">
+      <div class="modal-header">
+        <h2 id="usage-popup-title">Token Usage Alert</h2>
+        <button id="btn-close-usage-popup" class="btn btn-primary btn-sm">Acknowledge</button>
+      </div>
+      <div id="usage-popup-body"></div>
+    </div>
+  </div>
+
+  <script type="module" src="/static/js/app.js"></script>
+</body>
+</html>

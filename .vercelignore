@@ -1,0 +1,10 @@
+Mavcode/
+.venv/
+__pycache__/
+*.pyc
+.env
+*.db
+*.xlsx
+.pytest_cache/
+run.py
+.env.example
