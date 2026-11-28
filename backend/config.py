@@ -32,12 +32,6 @@ class Settings(BaseSettings):
     def resolved_database_url(self) -> str:
         if self.database_url.strip():
             return self.database_url.strip()
-        import os
-        import tempfile
-        from pathlib import Path
-        if os.getenv("VERCEL"):
-            tmp_db = Path(tempfile.gettempdir()) / "mavpulse.db"
-            return f"sqlite:///{tmp_db.as_posix()}"
         user = quote_plus(self.mysql_user)
         pwd = quote_plus(self.mysql_password)
         auth = f"{user}:{pwd}" if self.mysql_password else user

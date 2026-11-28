@@ -36,12 +36,7 @@ def ensure_mysql_database() -> None:
 def build_engine():
     settings = get_settings()
     url = settings.resolved_database_url
-    kwargs = {"pool_pre_ping": True}
-    if url.startswith("sqlite"):
-        kwargs["connect_args"] = {"check_same_thread": False}
-    else:
-        kwargs["pool_recycle"] = 1800
-    return create_engine(url, **kwargs)
+    return create_engine(url, pool_pre_ping=True, pool_recycle=1800)
 
 
 engine = build_engine()

@@ -37,7 +37,7 @@
 ## Technology Stack
 
 - **Backend & API:** Python, FastAPI, Uvicorn, SQLAlchemy, PyJWT
-- **Database:** MySQL (`PyMySQL`) for local and managed cloud deployments, with serverless SQLite fallback when needed
+- **Database:** MySQL (`PyMySQL`) for local and managed cloud deployments
 - **AI & Telemetry:** Google GenAI (`google-genai`), Groq SDK (`groq`), `tiktoken` token counting
 - **Frontend UI:** Responsive HTML5/CSS3 glassmorphism UI, Monaco Editor, Apache ECharts, WebSockets + serverless polling fallback
 - **Reporting:** OpenPyXL (`.xlsx` multi-sheet export)
