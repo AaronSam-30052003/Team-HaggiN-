@@ -296,6 +296,9 @@ def run_code_in_sandbox(
         with open(script_path, "w", encoding="utf-8") as f:
             f.write(harness)
 
+        safe_env = {k: os.environ[k] for k in ("PATH", "LD_LIBRARY_PATH", "PYTHONHOME", "TMPDIR", "TEMP", "TMP") if k in os.environ}
+        safe_env["PYTHONIOENCODING"] = "utf-8"
+
         t0 = time.perf_counter()
         try:
             proc = subprocess.run(
@@ -304,7 +307,7 @@ def run_code_in_sandbox(
                 capture_output=True,
                 text=True,
                 timeout=settings.sandbox_timeout_sec,
-                env={"PATH": os.environ.get("PATH", ""), "PYTHONIOENCODING": "utf-8"},
+                env=safe_env,
             )
             elapsed_ms = int((time.perf_counter() - t0) * 1000)
             stdout = proc.stdout or ""

@@ -15,7 +15,7 @@ def ensure_mysql_database() -> None:
     url = settings.resolved_database_url
     if settings.database_url.strip() or not url.startswith("mysql+pymysql://"):
         return
-    conn = pymysql.connect(
+    conn_kwargs = dict(
         host=settings.mysql_host,
         port=settings.mysql_port,
         user=settings.mysql_user,
@@ -23,12 +23,17 @@ def ensure_mysql_database() -> None:
         charset="utf8mb4",
         autocommit=True,
     )
+    if settings.mysql_ssl_enabled:
+        conn_kwargs["ssl"] = {}
+    conn = pymysql.connect(**conn_kwargs)
     try:
         with conn.cursor() as cursor:
             db_name = settings.mysql_db.replace("`", "")
             cursor.execute(
                 f"CREATE DATABASE IF NOT EXISTS `{db_name}` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
             )
+    except Exception:
+        pass
     finally:
         conn.close()
 
@@ -36,7 +41,10 @@ def ensure_mysql_database() -> None:
 def build_engine():
     settings = get_settings()
     url = settings.resolved_database_url
-    return create_engine(url, pool_pre_ping=True, pool_recycle=1800)
+    kwargs = {"pool_pre_ping": True, "pool_recycle": 1800}
+    if url.startswith("mysql+pymysql://") and settings.mysql_ssl_enabled:
+        kwargs["connect_args"] = {"ssl": {}}
+    return create_engine(url, **kwargs)
 
 
 engine = build_engine()

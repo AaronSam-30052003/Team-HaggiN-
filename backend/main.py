@@ -73,7 +73,7 @@ def health_check():
         "status": "ok",
         "app": settings.app_name,
         "vercel": bool(os.getenv("VERCEL")),
-        "database_driver": "mysql",
+        "database_driver": "mysql" if settings.resolved_database_url.startswith("mysql") else "postgresql",
         "providers": get_provider_status(),
         "runtimes": get_runtime_status(),
     }
